@@ -1,0 +1,922 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>서울복지 4.0 — 축하 메시지 월</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700;900&family=Playfair+Display:wght@700;900&display=swap');
+
+:root {
+  --bg-primary: #0F1117;
+  --bg-secondary: #161822;
+  --gold: #C8A44E;
+  --gold-light: #E8D5A0;
+  --gold-dark: #9A7B30;
+  --text-primary: #F0ECE3;
+  --text-muted: #8A8678;
+  --post-yellow: #FFF9C4;
+  --post-pink: #F8BBD0;
+  --post-blue: #B3E5FC;
+  --post-green: #C8E6C9;
+  --post-orange: #FFE0B2;
+  --post-lavender: #D1C4E9;
+  --post-peach: #FFCCBC;
+  --post-mint: #B2DFDB;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: 'Noto Sans KR', sans-serif;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  overflow: hidden;
+  height: 100vh;
+  width: 100vw;
+}
+
+/* ===== SCREEN SELECTOR ===== */
+#screen-selector {
+  position: fixed; inset: 0;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  background: var(--bg-primary);
+  z-index: 9999;
+  gap: 40px;
+}
+
+#screen-selector .logo-area {
+  text-align: center;
+}
+
+#screen-selector .logo-area .anniversary {
+  font-family: 'Playfair Display', serif;
+  font-size: 72px;
+  font-weight: 900;
+  background: linear-gradient(135deg, var(--gold), var(--gold-light), var(--gold));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  line-height: 1;
+}
+
+#screen-selector .logo-area .subtitle {
+  font-size: 18px;
+  color: var(--text-muted);
+  margin-top: 12px;
+  letter-spacing: 4px;
+}
+
+#screen-selector .logo-area .title {
+  font-size: 28px;
+  font-weight: 700;
+  color: var(--gold);
+  margin-top: 8px;
+}
+
+.btn-group {
+  display: flex; gap: 24px;
+}
+
+.btn-mode {
+  padding: 28px 48px;
+  border: 2px solid var(--gold);
+  background: transparent;
+  color: var(--gold);
+  font-family: 'Noto Sans KR', sans-serif;
+  font-size: 20px;
+  font-weight: 700;
+  cursor: pointer;
+  border-radius: 12px;
+  transition: all 0.3s ease;
+  display: flex; flex-direction: column;
+  align-items: center; gap: 12px;
+  min-width: 220px;
+}
+
+.btn-mode .icon { font-size: 40px; }
+
+.btn-mode:hover {
+  background: var(--gold);
+  color: var(--bg-primary);
+  transform: translateY(-4px);
+  box-shadow: 0 12px 40px rgba(200,164,78,0.3);
+}
+
+/* ===== MAIN DISPLAY ===== */
+#main-display {
+  display: none;
+  position: fixed; inset: 0;
+  background: var(--bg-primary);
+  overflow: hidden;
+}
+
+#main-display .header {
+  position: absolute; top: 0; left: 0; right: 0;
+  padding: 24px 40px;
+  display: flex; align-items: center; justify-content: space-between;
+  z-index: 100;
+  background: linear-gradient(180deg, rgba(15,17,23,0.95) 0%, transparent 100%);
+}
+
+#main-display .header .left {
+  display: flex; align-items: center; gap: 20px;
+}
+
+#main-display .header .ann-badge {
+  font-family: 'Playfair Display', serif;
+  font-size: 36px; font-weight: 900;
+  background: linear-gradient(135deg, var(--gold), var(--gold-light));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+#main-display .header .title-text {
+  font-size: 18px; font-weight: 500;
+  color: var(--text-muted);
+  letter-spacing: 2px;
+}
+
+#main-display .header .msg-count {
+  font-size: 16px;
+  color: var(--gold);
+  font-weight: 500;
+  background: rgba(200,164,78,0.1);
+  padding: 8px 20px;
+  border-radius: 20px;
+  border: 1px solid rgba(200,164,78,0.2);
+}
+
+.postit-wall {
+  position: absolute; inset: 0;
+  padding: 120px 40px 40px;
+}
+
+/* ===== POST-IT NOTE ===== */
+.postit {
+  position: absolute;
+  width: 200px;
+  min-height: 180px;
+  padding: 20px 18px 30px;
+  border-radius: 2px;
+  box-shadow: 3px 3px 12px rgba(0,0,0,0.25), inset 0 0 40px rgba(255,255,255,0.1);
+  cursor: default;
+  animation: floatIn 0.8s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+  opacity: 0;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+  z-index: 1;
+}
+
+.postit::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 50%;
+  transform: translateX(-50%);
+  width: 60px; height: 18px;
+  background: rgba(0,0,0,0.06);
+  border-radius: 0 0 4px 4px;
+}
+
+.postit:hover {
+  transform: scale(1.08) !important;
+  box-shadow: 6px 6px 24px rgba(0,0,0,0.35);
+  z-index: 100;
+}
+
+.postit .author {
+  font-size: 11px;
+  font-weight: 700;
+  color: rgba(0,0,0,0.45);
+  margin-bottom: 8px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.postit .message {
+  font-size: 14px;
+  line-height: 1.7;
+  color: rgba(0,0,0,0.75);
+  word-break: keep-all;
+  overflow-wrap: break-word;
+}
+
+.postit .timestamp {
+  position: absolute;
+  bottom: 8px; right: 12px;
+  font-size: 9px;
+  color: rgba(0,0,0,0.25);
+}
+
+/* Handwriting style for canvas messages */
+.postit .message.handwritten {
+  font-size: 13px;
+}
+
+.postit .message img.handwriting-img {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+@keyframes floatIn {
+  0% { opacity: 0; transform: scale(0.3) rotate(20deg) translateY(100px); }
+  100% { opacity: 1; transform: scale(1) rotate(var(--rot)) translateY(0); }
+}
+
+/* ===== TABLET INPUT ===== */
+#tablet-input {
+  display: none;
+  position: fixed; inset: 0;
+  background: var(--bg-primary);
+  overflow: hidden;
+}
+
+.input-container {
+  max-width: 600px;
+  margin: 0 auto;
+  padding: 40px 24px;
+  height: 100vh;
+  display: flex; flex-direction: column;
+}
+
+.input-header {
+  text-align: center;
+  margin-bottom: 32px;
+}
+
+.input-header .ann {
+  font-family: 'Playfair Display', serif;
+  font-size: 42px; font-weight: 900;
+  background: linear-gradient(135deg, var(--gold), var(--gold-light));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.input-header h2 {
+  font-size: 20px;
+  color: var(--text-primary);
+  margin-top: 8px;
+  font-weight: 500;
+}
+
+.input-header p {
+  color: var(--text-muted);
+  font-size: 14px;
+  margin-top: 6px;
+}
+
+.mode-toggle {
+  display: flex;
+  background: var(--bg-secondary);
+  border-radius: 12px;
+  padding: 4px;
+  margin-bottom: 20px;
+  border: 1px solid rgba(200,164,78,0.15);
+}
+
+.mode-toggle button {
+  flex: 1;
+  padding: 12px;
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  font-family: 'Noto Sans KR', sans-serif;
+  font-size: 15px;
+  font-weight: 500;
+  cursor: pointer;
+  border-radius: 10px;
+  transition: all 0.3s ease;
+}
+
+.mode-toggle button.active {
+  background: var(--gold);
+  color: var(--bg-primary);
+  font-weight: 700;
+}
+
+/* Author input */
+.author-input {
+  margin-bottom: 16px;
+}
+
+.author-input input {
+  width: 100%;
+  padding: 14px 18px;
+  border: 1px solid rgba(200,164,78,0.25);
+  border-radius: 10px;
+  background: var(--bg-secondary);
+  color: var(--text-primary);
+  font-family: 'Noto Sans KR', sans-serif;
+  font-size: 16px;
+  outline: none;
+  transition: border-color 0.3s;
+}
+
+.author-input input:focus {
+  border-color: var(--gold);
+}
+
+.author-input input::placeholder { color: var(--text-muted); }
+
+/* Text input area */
+#text-input-area {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+#text-input-area textarea {
+  flex: 1;
+  width: 100%;
+  padding: 18px;
+  border: 1px solid rgba(200,164,78,0.25);
+  border-radius: 12px;
+  background: var(--bg-secondary);
+  color: var(--text-primary);
+  font-family: 'Noto Sans KR', sans-serif;
+  font-size: 18px;
+  line-height: 1.8;
+  resize: none;
+  outline: none;
+  transition: border-color 0.3s;
+}
+
+#text-input-area textarea:focus {
+  border-color: var(--gold);
+}
+
+#text-input-area textarea::placeholder { color: var(--text-muted); }
+
+/* Canvas (handwriting) area */
+#draw-input-area {
+  flex: 1;
+  display: none;
+  flex-direction: column;
+}
+
+.canvas-wrapper {
+  flex: 1;
+  border: 1px solid rgba(200,164,78,0.25);
+  border-radius: 12px;
+  overflow: hidden;
+  background: #FFFDE7;
+  position: relative;
+}
+
+.canvas-wrapper canvas {
+  width: 100%;
+  height: 100%;
+  cursor: crosshair;
+  touch-action: none;
+}
+
+.canvas-tools {
+  display: flex; gap: 8px;
+  margin-top: 12px;
+  justify-content: center;
+}
+
+.canvas-tools button {
+  padding: 10px 20px;
+  border: 1px solid rgba(200,164,78,0.3);
+  border-radius: 8px;
+  background: var(--bg-secondary);
+  color: var(--text-muted);
+  font-family: 'Noto Sans KR', sans-serif;
+  font-size: 14px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.canvas-tools button:hover {
+  border-color: var(--gold);
+  color: var(--gold);
+}
+
+.pen-sizes {
+  display: flex; gap: 6px; align-items: center;
+}
+
+.pen-size {
+  width: 32px; height: 32px;
+  border-radius: 50%;
+  border: 1px solid rgba(200,164,78,0.3);
+  background: var(--bg-secondary);
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  transition: all 0.2s;
+}
+
+.pen-size.active {
+  border-color: var(--gold);
+  background: rgba(200,164,78,0.15);
+}
+
+.pen-size .dot {
+  background: var(--text-primary);
+  border-radius: 50%;
+}
+
+/* Color picker */
+.pen-colors {
+  display: flex; gap: 6px; align-items: center;
+}
+
+.pen-color {
+  width: 28px; height: 28px;
+  border-radius: 50%;
+  cursor: pointer;
+  border: 2px solid transparent;
+  transition: all 0.2s;
+}
+
+.pen-color.active {
+  border-color: var(--gold);
+  transform: scale(1.15);
+}
+
+/* Submit button */
+.submit-area {
+  margin-top: 20px;
+}
+
+.btn-submit {
+  width: 100%;
+  padding: 18px;
+  border: none;
+  border-radius: 12px;
+  background: linear-gradient(135deg, var(--gold), var(--gold-dark));
+  color: var(--bg-primary);
+  font-family: 'Noto Sans KR', sans-serif;
+  font-size: 18px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  letter-spacing: 2px;
+}
+
+.btn-submit:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 30px rgba(200,164,78,0.4);
+}
+
+.btn-submit:active {
+  transform: translateY(0);
+}
+
+/* Success overlay */
+.success-overlay {
+  position: fixed; inset: 0;
+  background: rgba(15,17,23,0.9);
+  display: none;
+  align-items: center; justify-content: center;
+  z-index: 1000;
+  animation: fadeIn 0.3s ease;
+}
+
+.success-overlay.show { display: flex; }
+
+.success-box {
+  text-align: center;
+  padding: 60px 40px;
+  animation: popIn 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.success-box .check {
+  font-size: 72px;
+  margin-bottom: 20px;
+}
+
+.success-box h3 {
+  font-size: 24px;
+  color: var(--gold);
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+
+.success-box p {
+  color: var(--text-muted);
+  font-size: 16px;
+}
+
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes popIn { from { opacity: 0; transform: scale(0.5); } to { opacity: 1; transform: scale(1); } }
+
+/* ===== BG DECORATION ===== */
+.bg-glow {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(120px);
+  opacity: 0.08;
+  pointer-events: none;
+}
+
+.bg-glow.g1 {
+  width: 600px; height: 600px;
+  background: var(--gold);
+  top: -200px; right: -100px;
+}
+
+.bg-glow.g2 {
+  width: 400px; height: 400px;
+  background: #4A90D9;
+  bottom: -100px; left: -100px;
+}
+
+/* Back button */
+.btn-back {
+  position: absolute;
+  top: 20px; left: 20px;
+  padding: 8px 16px;
+  border: 1px solid rgba(200,164,78,0.3);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text-muted);
+  font-family: 'Noto Sans KR', sans-serif;
+  font-size: 13px;
+  cursor: pointer;
+  z-index: 200;
+  transition: all 0.2s;
+}
+
+.btn-back:hover { color: var(--gold); border-color: var(--gold); }
+
+/* Responsive */
+@media (max-width: 768px) {
+  .postit { width: 160px; min-height: 150px; padding: 16px 14px 26px; }
+  .postit .message { font-size: 12px; }
+  #main-display .header { padding: 16px 20px; }
+  #main-display .header .ann-badge { font-size: 24px; }
+  .btn-mode { min-width: 160px; padding: 20px 32px; font-size: 16px; }
+}
+</style>
+</head>
+<body>
+
+<!-- SCREEN SELECTOR -->
+<div id="screen-selector">
+  <div class="bg-glow g1"></div>
+  <div class="bg-glow g2"></div>
+  <div class="logo-area">
+    <div class="anniversary">40<sup>th</sup></div>
+    <div class="subtitle">서울특별시사회복지사협회 창립 40주년</div>
+    <div class="title">축하 메시지 월</div>
+  </div>
+  <div class="btn-group">
+    <button class="btn-mode" onclick="showScreen('main-display')">
+      <span class="icon">🖥️</span>
+      메인 화면
+      <span style="font-size:13px;font-weight:400;color:var(--text-muted)">프로젝터 / 대형 모니터</span>
+    </button>
+    <button class="btn-mode" onclick="showScreen('tablet-input')">
+      <span class="icon">✍️</span>
+      메시지 작성
+      <span style="font-size:13px;font-weight:400;color:var(--text-muted)">태블릿 / 모바일</span>
+    </button>
+  </div>
+</div>
+
+<!-- MAIN DISPLAY -->
+<div id="main-display">
+  <div class="bg-glow g1"></div>
+  <div class="bg-glow g2"></div>
+  <button class="btn-back" onclick="showScreen('screen-selector')">← 처음으로</button>
+  <div class="header">
+    <div class="left">
+      <span class="ann-badge">40th</span>
+      <span class="title-text">축하 메시지 월</span>
+    </div>
+    <div class="msg-count" id="msg-count">💌 메시지 0개</div>
+  </div>
+  <div class="postit-wall" id="postit-wall"></div>
+</div>
+
+<!-- TABLET INPUT -->
+<div id="tablet-input">
+  <div class="bg-glow g1"></div>
+  <div class="bg-glow g2"></div>
+  <button class="btn-back" onclick="showScreen('screen-selector')">← 처음으로</button>
+  <div class="input-container">
+    <div class="input-header">
+      <div class="ann">40th</div>
+      <h2>축하 메시지를 남겨주세요 ✨</h2>
+      <p>서울복지 40년, 함께 걸어온 길에 한 마디를 더해주세요</p>
+    </div>
+
+    <div class="author-input">
+      <input type="text" id="author-name" placeholder="이름 또는 소속을 입력해주세요" maxlength="20">
+    </div>
+
+    <div class="mode-toggle">
+      <button class="active" onclick="switchInputMode('text')">⌨️ 텍스트 입력</button>
+      <button onclick="switchInputMode('draw')">🖊️ 수기 입력</button>
+    </div>
+
+    <div id="text-input-area">
+      <textarea id="msg-text" placeholder="축하 메시지를 적어주세요..."></textarea>
+    </div>
+
+    <div id="draw-input-area">
+      <div class="canvas-wrapper">
+        <canvas id="draw-canvas"></canvas>
+      </div>
+      <div class="canvas-tools">
+        <div class="pen-colors">
+          <div class="pen-color active" style="background:#333" data-color="#333333" onclick="setPenColor(this)"></div>
+          <div class="pen-color" style="background:#1565C0" data-color="#1565C0" onclick="setPenColor(this)"></div>
+          <div class="pen-color" style="background:#C62828" data-color="#C62828" onclick="setPenColor(this)"></div>
+          <div class="pen-color" style="background:#2E7D32" data-color="#2E7D32" onclick="setPenColor(this)"></div>
+        </div>
+        <div class="pen-sizes">
+          <div class="pen-size active" data-size="2" onclick="setPenSize(this)"><div class="dot" style="width:4px;height:4px"></div></div>
+          <div class="pen-size" data-size="4" onclick="setPenSize(this)"><div class="dot" style="width:7px;height:7px"></div></div>
+          <div class="pen-size" data-size="7" onclick="setPenSize(this)"><div class="dot" style="width:11px;height:11px"></div></div>
+        </div>
+        <button onclick="clearCanvas()">🗑️ 지우기</button>
+      </div>
+    </div>
+
+    <div class="submit-area">
+      <button class="btn-submit" onclick="submitMessage()">메시지 보내기 →</button>
+    </div>
+  </div>
+
+  <div class="success-overlay" id="success-overlay">
+    <div class="success-box">
+      <div class="check">🎉</div>
+      <h3>메시지가 전달되었습니다!</h3>
+      <p>메인 화면에서 확인해보세요</p>
+    </div>
+  </div>
+</div>
+
+<script>
+// ===== STATE =====
+const POST_COLORS = [
+  'var(--post-yellow)', 'var(--post-pink)', 'var(--post-blue)',
+  'var(--post-green)', 'var(--post-orange)', 'var(--post-lavender)',
+  'var(--post-peach)', 'var(--post-mint)'
+];
+
+let messages = [];
+let inputMode = 'text';
+let penColor = '#333333';
+let penSize = 2;
+let isDrawing = false;
+let lastX = 0, lastY = 0;
+let canvas, ctx;
+let pollInterval;
+
+// ===== STORAGE (localStorage based) =====
+function saveMessages() {
+  try {
+    localStorage.setItem('sasw40_messages', JSON.stringify(messages));
+  } catch(e) { console.error(e); }
+}
+
+function loadMessages() {
+  try {
+    const data = localStorage.getItem('sasw40_messages');
+    if (data) messages = JSON.parse(data);
+  } catch(e) { messages = []; }
+}
+
+// ===== SCREEN SWITCH =====
+function showScreen(id) {
+  document.getElementById('screen-selector').style.display = 'none';
+  document.getElementById('main-display').style.display = 'none';
+  document.getElementById('tablet-input').style.display = 'none';
+
+  if (id === 'screen-selector') {
+    document.getElementById('screen-selector').style.display = 'flex';
+    clearInterval(pollInterval);
+  } else if (id === 'main-display') {
+    document.getElementById('main-display').style.display = 'block';
+    loadMessages();
+    renderWall();
+    // Poll for new messages every 2 seconds
+    pollInterval = setInterval(() => {
+      const prev = messages.length;
+      loadMessages();
+      if (messages.length !== prev) renderWall();
+    }, 2000);
+  } else if (id === 'tablet-input') {
+    document.getElementById('tablet-input').style.display = 'block';
+    clearInterval(pollInterval);
+    initCanvas();
+  }
+}
+
+// ===== INPUT MODE =====
+function switchInputMode(mode) {
+  inputMode = mode;
+  const btns = document.querySelectorAll('.mode-toggle button');
+  btns.forEach(b => b.classList.remove('active'));
+  if (mode === 'text') {
+    btns[0].classList.add('active');
+    document.getElementById('text-input-area').style.display = 'flex';
+    document.getElementById('draw-input-area').style.display = 'none';
+  } else {
+    btns[1].classList.add('active');
+    document.getElementById('text-input-area').style.display = 'none';
+    document.getElementById('draw-input-area').style.display = 'flex';
+    initCanvas();
+  }
+}
+
+// ===== CANVAS (Handwriting) =====
+function initCanvas() {
+  canvas = document.getElementById('draw-canvas');
+  const wrapper = canvas.parentElement;
+  canvas.width = wrapper.clientWidth * 2;
+  canvas.height = wrapper.clientHeight * 2;
+  canvas.style.width = wrapper.clientWidth + 'px';
+  canvas.style.height = wrapper.clientHeight + 'px';
+  ctx = canvas.getContext('2d');
+  ctx.scale(2, 2);
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  ctx.strokeStyle = penColor;
+  ctx.lineWidth = penSize;
+  clearCanvas();
+
+  // Pointer events
+  canvas.addEventListener('pointerdown', startDraw);
+  canvas.addEventListener('pointermove', draw);
+  canvas.addEventListener('pointerup', stopDraw);
+  canvas.addEventListener('pointerleave', stopDraw);
+}
+
+function getCanvasPos(e) {
+  const rect = canvas.getBoundingClientRect();
+  return {
+    x: e.clientX - rect.left,
+    y: e.clientY - rect.top
+  };
+}
+
+function startDraw(e) {
+  isDrawing = true;
+  const pos = getCanvasPos(e);
+  lastX = pos.x;
+  lastY = pos.y;
+  e.preventDefault();
+}
+
+function draw(e) {
+  if (!isDrawing) return;
+  const pos = getCanvasPos(e);
+  ctx.strokeStyle = penColor;
+  ctx.lineWidth = penSize;
+  ctx.beginPath();
+  ctx.moveTo(lastX, lastY);
+  ctx.lineTo(pos.x, pos.y);
+  ctx.stroke();
+  lastX = pos.x;
+  lastY = pos.y;
+  e.preventDefault();
+}
+
+function stopDraw(e) {
+  isDrawing = false;
+}
+
+function clearCanvas() {
+  if (!ctx) return;
+  ctx.fillStyle = '#FFFDE7';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+}
+
+function setPenColor(el) {
+  document.querySelectorAll('.pen-color').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+  penColor = el.dataset.color;
+}
+
+function setPenSize(el) {
+  document.querySelectorAll('.pen-size').forEach(s => s.classList.remove('active'));
+  el.classList.add('active');
+  penSize = parseInt(el.dataset.size);
+}
+
+function isCanvasBlank() {
+  const data = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+  // Check if all pixels match yellow bg
+  for (let i = 0; i < data.length; i += 40) {
+    if (data[i] < 250 || data[i+1] < 248 || data[i+2] > 240) return false;
+  }
+  return true;
+}
+
+// ===== SUBMIT =====
+function submitMessage() {
+  const author = document.getElementById('author-name').value.trim() || '익명';
+  let content = '';
+  let type = 'text';
+
+  if (inputMode === 'text') {
+    content = document.getElementById('msg-text').value.trim();
+    if (!content) { alert('메시지를 입력해주세요!'); return; }
+  } else {
+    if (isCanvasBlank()) { alert('메시지를 적어주세요!'); return; }
+    // Export canvas to data URL
+    const tempCanvas = document.createElement('canvas');
+    tempCanvas.width = canvas.width;
+    tempCanvas.height = canvas.height;
+    const tempCtx = tempCanvas.getContext('2d');
+    tempCtx.drawImage(canvas, 0, 0);
+    content = tempCanvas.toDataURL('image/png', 0.7);
+    type = 'drawing';
+  }
+
+  const msg = {
+    id: Date.now(),
+    author,
+    content,
+    type,
+    color: POST_COLORS[Math.floor(Math.random() * POST_COLORS.length)],
+    rotation: (Math.random() - 0.5) * 10,
+    timestamp: new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' })
+  };
+
+  loadMessages();
+  messages.push(msg);
+  saveMessages();
+
+  // Show success
+  const overlay = document.getElementById('success-overlay');
+  overlay.classList.add('show');
+  setTimeout(() => {
+    overlay.classList.remove('show');
+    // Reset
+    document.getElementById('msg-text').value = '';
+    document.getElementById('author-name').value = '';
+    if (inputMode === 'draw') clearCanvas();
+  }, 2000);
+}
+
+// ===== RENDER WALL =====
+function renderWall() {
+  const wall = document.getElementById('postit-wall');
+  const countEl = document.getElementById('msg-count');
+  countEl.textContent = `💌 메시지 ${messages.length}개`;
+
+  // Clear and re-render
+  wall.innerHTML = '';
+
+  const wallW = wall.clientWidth - 240;
+  const wallH = wall.clientHeight - 40;
+  const cols = Math.floor(wallW / 220);
+  const rows = Math.floor(wallH / 210);
+
+  messages.forEach((msg, i) => {
+    const note = document.createElement('div');
+    note.className = 'postit';
+    note.style.setProperty('--rot', msg.rotation + 'deg');
+    note.style.background = msg.color;
+    note.style.animationDelay = (i * 0.05) + 's';
+
+    // Position: grid-based with jitter
+    const col = i % cols;
+    const row = Math.floor(i / cols) % rows;
+    const jitterX = (Math.random() - 0.5) * 30;
+    const jitterY = (Math.random() - 0.5) * 20;
+    note.style.left = (col * 220 + jitterX + 20) + 'px';
+    note.style.top = (row * 210 + jitterY + 10) + 'px';
+
+    if (msg.type === 'drawing') {
+      note.innerHTML = `
+        <div class="author">${escHtml(msg.author)}</div>
+        <div class="message handwritten"><img class="handwriting-img" src="${msg.content}" alt="수기 메시지"></div>
+        <div class="timestamp">${msg.timestamp}</div>
+      `;
+    } else {
+      note.innerHTML = `
+        <div class="author">${escHtml(msg.author)}</div>
+        <div class="message">${escHtml(msg.content)}</div>
+        <div class="timestamp">${msg.timestamp}</div>
+      `;
+    }
+
+    wall.appendChild(note);
+  });
+}
+
+function escHtml(str) {
+  const div = document.createElement('div');
+  div.textContent = str;
+  return div.innerHTML;
+}
+
+// ===== INIT =====
+loadMessages();
+
+// Handle resize for canvas
+window.addEventListener('resize', () => {
+  if (inputMode === 'draw' && document.getElementById('tablet-input').style.display === 'block') {
+    // Don't re-init to preserve drawing
+  }
+});
+</script>
+</body>
+</html>
